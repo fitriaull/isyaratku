@@ -344,3 +344,93 @@ class DuoSpeechBubble extends StatelessWidget {
     );
   }
 }
+
+/// Avatar bulat berisi emoji (dipakai di profil & beranda)
+class DuoAvatar extends StatelessWidget {
+  final String emoji;
+  final double size;
+  final Color color;
+  final Color ringColor;
+
+  const DuoAvatar({
+    super.key,
+    required this.emoji,
+    this.size = 56,
+    this.color = const Color(0xFFFFF4D6),
+    this.ringColor = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color,
+        border: Border.all(color: ringColor, width: size * 0.06),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Center(child: Text(emoji, style: TextStyle(fontSize: size * 0.52))),
+    );
+  }
+}
+
+/// Progress bar glossy ala Duolingo
+class DuoProgressBar extends StatelessWidget {
+  final double value;
+  final Color color;
+  final Color trackColor;
+  final double height;
+
+  const DuoProgressBar({
+    super.key,
+    required this.value,
+    this.color = const Color(0xFF58CC02),
+    this.trackColor = const Color(0xFFE5E5E5),
+    this.height = 14,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value.clamp(0.0, 1.0);
+    return Stack(
+      children: [
+        Container(
+          height: height,
+          decoration: BoxDecoration(
+            color: trackColor,
+            borderRadius: BorderRadius.circular(height),
+          ),
+        ),
+        FractionallySizedBox(
+          widthFactor: v < 0.06 ? 0.06 : v,
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(height),
+            ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                height: height * 0.28,
+                margin: EdgeInsets.fromLTRB(height * 0.4, height * 0.2, height * 0.4, 0),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

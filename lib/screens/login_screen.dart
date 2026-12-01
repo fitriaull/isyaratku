@@ -84,8 +84,15 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
-      body: SafeArea(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFD7F2BA), Color(0xFFEFFBE6), Color(0xFFF7F9FC)],
+          ),
+        ),
+        child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(22.0),
           child: Column(
@@ -149,10 +156,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Text(
                       'Isyaratku',
                       style: TextStyle(
-                        fontSize: 32,
+                        fontSize: 38,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF58CC02),
-                        letterSpacing: 0.5,
+                        color: Color(0xFF3E8E00),
+                        letterSpacing: 1,
                       ),
                     ),
                   ],
@@ -306,6 +313,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

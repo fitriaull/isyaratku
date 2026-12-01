@@ -6,7 +6,7 @@ import '../widgets/isyarat_visual.dart';
 import 'detail_huruf_screen.dart';
 import 'kamus_screen.dart';
 import 'kuis_screen.dart';
-import 'login_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,11 +18,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   void _refresh() => setState(() {});
 
-  void _logout() {
-    Navigator.pushReplacement(
+  Future<void> _bukaProfil() async {
+    await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
+      MaterialPageRoute(builder: (context) => const ProfileScreen()),
     );
+    if (mounted) _refresh();
   }
 
   @override
@@ -57,23 +58,54 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar Statistik ala Duolingo
+            // Header gradasi: avatar (buka profil) + statistik
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5), width: 2)),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF58CC02), Color(0xFF2FB36A), Color(0xFF1CB0F6)],
+                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
                 children: [
-                  _buildTopPill('🔥', '$streak', const Color(0xFFFF9600)),
-                  _buildTopPill('⚡', '$xp XP', const Color(0xFFFFC800)),
-                  _buildTopPill('❤️', '$nyawa', const Color(0xFFFF4B4B)),
-                  IconButton(
-                    onPressed: _logout,
-                    tooltip: 'Keluar',
-                    icon: const Icon(Icons.logout_rounded, color: Color(0xFFAFAFAF)),
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: _bukaProfil,
+                        child: DuoAvatar(emoji: IsyaratRepository.avatarAktif, size: 50),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Halo, ${IsyaratRepository.namaPengguna}! 👋',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${IsyaratRepository.gelar} • Level ${IsyaratRepository.level}',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontWeight: FontWeight.w700, fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildTopPill('🔥', '$streak hari', const Color(0xFFFF9600)),
+                      _buildTopPill('⚡', '$xp XP', const Color(0xFFE5A400)),
+                      _buildTopPill('❤️', '$nyawa', const Color(0xFFFF4B4B)),
+                    ],
                   ),
                 ],
               ),
@@ -86,10 +118,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Sapaan Maskot Kiko + Progress Bar Glossy
-                    DuoCard(
-                      color: const Color(0xFFF7FBF2),
-                      borderColor: const Color(0xFFD7F2BA),
+                    // Kartu progres + maskot
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFF7FBF2), Color(0xFFE6F7FF)],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFD7F2BA), width: 2),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0xFFD7F2BA), offset: Offset(0, 4), blurRadius: 0),
+                        ],
+                      ),
                       child: Column(
                         children: [
                           Row(
@@ -100,13 +143,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Semangat, ${IsyaratRepository.namaPengguna}!',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 16,
-                                        color: Color(0xFF2B2B2B),
-                                      ),
+                                    const Text(
+                                      'Semangat belajar!',
+                                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Color(0xFF2B2B2B)),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
@@ -116,42 +155,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ],
                                 ),
                               ),
+                              Text(
+                                '${(progres * 100).round()}%',
+                                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFF3E8E00)),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 12),
-                          // Duolingo Glossy Progress Bar
-                          Stack(
-                            children: [
-                              Container(
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE5E5E5),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              FractionallySizedBox(
-                                widthFactor: progres < 0.08 ? 0.08 : progres,
-                                child: Container(
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF58CC02),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Align(
-                                    alignment: Alignment.topCenter,
-                                    child: Container(
-                                      height: 4,
-                                      margin: const EdgeInsets.fromLTRB(6, 3, 6, 0),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.45),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          DuoProgressBar(value: progres, height: 16),
                         ],
                       ),
                     ),
@@ -296,6 +307,67 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: _buildBottomNav(),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    Widget item(IconData icon, String label, Color color, VoidCallback onTap, {bool aktif = false}) {
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: aktif ? color.withValues(alpha: 0.16) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(icon, color: aktif ? color : const Color(0xFFAFAFAF), size: 26),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: aktif ? color : const Color(0xFFAFAFAF),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFE5E5E5), width: 2)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            item(Icons.home_rounded, 'Belajar', const Color(0xFF58CC02), () {}, aktif: true),
+            item(Icons.videogame_asset_rounded, 'Kuis', const Color(0xFFFFC800), () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => const KuisScreen()));
+              _refresh();
+            }),
+            item(Icons.menu_book_rounded, 'Kamus', const Color(0xFF1CB0F6), () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => const KamusScreen()));
+              _refresh();
+            }),
+            item(Icons.person_rounded, 'Profil', const Color(0xFFCE82FF), _bukaProfil),
+          ],
+        ),
+      ),
     );
   }
 
@@ -303,9 +375,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E5E5), width: 1.5),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2)),
+        ],
       ),
       child: Row(
         children: [

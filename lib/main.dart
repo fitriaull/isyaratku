@@ -20,6 +20,10 @@ class IsyaratkuApp extends StatelessWidget {
         ),
         useMaterial3: true,
         fontFamily: 'Segoe UI',
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
       ),
       // Membungkus tampilan dalam ukuran layar ponsel (max 430px) saat dibuka di browser/desktop
       builder: (context, child) {

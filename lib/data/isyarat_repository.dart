@@ -4,6 +4,13 @@ class IsyaratRepository {
   static String namaPengguna = 'Fitri Aulia';
   static String emailAktif = 'fitri@isyaratku.id';
 
+  // ===== FITUR PROFIL =====
+  static String avatarAktif = '🐱';
+  static final Map<String, String> avatarAkun = {'fitri@isyaratku.id': '🐱'};
+  static const List<String> pilihanAvatar = [
+    '🐱', '🐶', '🦊', '🐼', '🐰', '🦁', '🐯', '🐸', '🐧', '🦄',
+  ];
+
   // Struktur Data Map: Menyimpan daftar akun terdaftar
   static final Map<String, AkunPengguna> daftarAkun = {
     'fitri@isyaratku.id': AkunPengguna(
@@ -18,6 +25,8 @@ class IsyaratRepository {
     'xp': 120,
     'nyawa': 3,
     'streak': 7,
+    'benar': 0,
+    'salah': 0,
   };
 
   // Struktur Data Set: Menyimpan huruf unik yang sudah selesai dipelajari
@@ -313,6 +322,8 @@ class IsyaratRepository {
     );
     namaPengguna = nama.trim();
     emailAktif = keyEmail;
+    avatarAkun[keyEmail] = '🐱';
+    avatarAktif = '🐱';
     return null;
   }
 
@@ -326,6 +337,7 @@ class IsyaratRepository {
     if (akun != null && akun.password == password) {
       namaPengguna = akun.nama;
       emailAktif = akun.email;
+      avatarAktif = avatarAkun[akun.email] ?? '🐱';
       return true;
     }
     return false;
@@ -357,8 +369,10 @@ class IsyaratRepository {
   static bool prosesJawabanKuis(SoalKuis soal, String jawabanUser) {
     if (soal.cekJawaban(jawabanUser)) {
       statistikUser['xp'] = (statistikUser['xp'] ?? 0) + 20;
+      statistikUser['benar'] = (statistikUser['benar'] ?? 0) + 1;
       return true;
     } else {
+      statistikUser['salah'] = (statistikUser['salah'] ?? 0) + 1;
       final sisa = (statistikUser['nyawa'] ?? 3) - 1;
       statistikUser['nyawa'] = sisa < 0 ? 0 : sisa;
       return false;
@@ -368,4 +382,83 @@ class IsyaratRepository {
   static void pulihkanNyawa() {
     statistikUser['nyawa'] = 3;
   }
+
+  // ===== LOGIKA PROFIL =====
+  static int get level => (statistikUser['xp'] ?? 0) ~/ 100 + 1;
+  static int get xpDalamLevel => (statistikUser['xp'] ?? 0) % 100;
+
+  static String get gelar {
+    final l = level;
+    if (l >= 10) return 'Master Isyarat';
+    if (l >= 6) return 'Jago Isyarat';
+    if (l >= 3) return 'Pelajar Rajin';
+    return 'Pemula Semangat';
+  }
+
+  static String get akurasiKuis {
+    final b = statistikUser['benar'] ?? 0;
+    final s = statistikUser['salah'] ?? 0;
+    if (b + s == 0) return '-';
+    return '${(b * 100 / (b + s)).round()}%';
+  }
+
+  static int totalHurufModul(int modul) =>
+      daftarAbjad.where((h) => h.kelompok.startsWith('Modul $modul')).length;
+
+  static int dikuasaiHurufModul(int modul) => daftarAbjad
+      .where((h) => h.kelompok.startsWith('Modul $modul') && hurufDikuasai.contains(h.huruf))
+      .length;
+
+  static String? perbaruiProfil({required String nama, required String avatar}) {
+    final error = validasiNama(nama);
+    if (error != null) return error;
+    final akun = daftarAkun[emailAktif];
+    if (akun != null) {
+      daftarAkun[emailAktif] = AkunPengguna(
+        nama: nama.trim(),
+        email: akun.email,
+        password: akun.password,
+      );
+    }
+    namaPengguna = nama.trim();
+    avatarAktif = avatar;
+    avatarAkun[emailAktif] = avatar;
+    return null;
+  }
+
+  static String? ubahPassword({required String lama, required String baru}) {
+    final akun = daftarAkun[emailAktif];
+    if (akun == null) return 'Akun tidak ditemukan.';
+    if (akun.password != lama) return 'Kata sandi lama salah.';
+    final error = validasiPassword(baru);
+    if (error != null) return error;
+    daftarAkun[emailAktif] = AkunPengguna(
+      nama: akun.nama,
+      email: akun.email,
+      password: baru,
+    );
+    return null;
+  }
+
+  static List<Lencana> daftarLencana() {
+    final xp = statistikUser['xp'] ?? 0;
+    final streak = statistikUser['streak'] ?? 0;
+    final benar = statistikUser['benar'] ?? 0;
+    return [
+      Lencana('🌱', 'Langkah Pertama', 'Kuasai 1 huruf', hurufDikuasai.isNotEmpty),
+      Lencana('📚', 'Rajin Belajar', 'Kuasai 10 huruf', hurufDikuasai.length >= 10),
+      Lencana('🏆', 'Sang Juara', 'Kuasai semua huruf', hurufDikuasai.length >= daftarAbjad.length),
+      Lencana('🔥', 'Api Semangat', 'Streak 7 hari', streak >= 7),
+      Lencana('⚡', 'Kolektor XP', 'Kumpulkan 500 XP', xp >= 500),
+      Lencana('🎯', 'Jitu', 'Jawab 5 kuis benar', benar >= 5),
+    ];
+  }
+}
+
+class Lencana {
+  final String emoji;
+  final String judul;
+  final String deskripsi;
+  final bool terbuka;
+  const Lencana(this.emoji, this.judul, this.deskripsi, this.terbuka);
 }
