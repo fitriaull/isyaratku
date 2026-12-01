@@ -24,16 +24,6 @@
 
 ---
 
-## 📸 Tampilan
-
-> Tambahkan screenshot aplikasi di sini.
-
-| Login | Beranda | Profil |
-|:-----:|:-------:|:------:|
-| _(gambar)_ | _(gambar)_ | _(gambar)_ |
-
----
-
 ## 🛠️ Teknologi
 
 - **Flutter** (Dart SDK `>=3.0.0 <4.0.0`)
