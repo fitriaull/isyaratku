@@ -131,8 +131,8 @@ Atau tekan tombol **Isi Otomatis Akun Demo** di halaman login.
 
 | Nama | Peran |
 |------|-------|
-| _(nama kamu)_ | _(peran)_ |
-| _(nama temanmu)_ | _(peran)_ |
+| Ega Silfhia | 24552011313 | Pengembang fitur lanjutan : fitur profil pengguna, navbar dan tampilan antarmuka (UI)
+| Fitri Aulia | 24552011318 | Membangun aplikasi: jalur belajar, kuis, dan kamus |
 
 ---
 
